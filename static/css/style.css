@@ -1,139 +1,212 @@
-.navbar-geral{
-    background-color: #1f2937 !important;
+:root {
+    --fundo: #111827;
+    --fundo-card: #1f2937;
+    --fundo-card-2: #172033;
+    --borda: #374151;
+    --texto: #f9fafb;
+    --texto-secundario: #9ca3af;
+    --azul: #2563eb;
 }
-.cor-text-branco{
-    color: #f9fafb;
+
+html, body {
+    min-height: 100%;
 }
-.conteudo-pagina{
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 90vh;
-    background-color: #111827;
-    color: #f9fafb;
-}
-.bloco-pagina{
-    width: 100%;
+
+body {
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-.bloco-pagina-lista{
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: start;
-}
-.form-cadastro-geral {
-    display: flex;
-    justify-content: center;
-    justify-self: center;
-    padding: 40px;
-    width: 50%;
-    align-items: center;
+    background: var(--fundo);
+    color: var(--texto);
 }
 
-.form-cadastro {
-    background-color: #1f2937 !important;
-    border-radius: 15px;
-    padding-left: 30px;
-    padding-right: 30px;
-    display: flex;
-    justify-content: center;
-    padding-bottom: 20px;
-}
-.form-cadastro a{
-    background-color: #111827;
-    border: none;
-}
-.form-login-geral{
-   display: flex;
-    justify-content: center;
-    justify-self: center;
-    padding: 40px;
-    width: 23%;
-    align-items: center; 
+.bg-loja {
+    background: var(--fundo);
+    color: var(--texto);
 }
 
-.form-login {
-    background-color: #1f2937 !important;
-    border-radius: 15px;
-    padding-left: 30px;
-    padding-right: 30px;
-    display: flex;
-    justify-content: center;
-    min-height: 40vh;
-}
-.form-login a{
-    background-color: #111827;
-    border: none;
+.navbar-geral {
+    background-color: var(--fundo-card) !important;
+    border-bottom: 1px solid var(--borda);
 }
 
-.div-btn-cadastro {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-width: max-content;
-    height: max-content;
+.img-navbar {
+    height: 60px;
+    object-fit: contain;
 }
 
-.div-btn-login {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    min-width: max-content;
-    height: max-content;
-    gap: 30px;
+.navbar .nav-link,
+.navbar .navbar-brand,
+.navbar .navbar-text {
+    color: #f3f4f6;
 }
-.div-btn-login a{
-    min-width: 30vh;
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active {
+    color: #60a5fa !important;
 }
-.titulo-pagina{
-    color: #f9fafb;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    margin-bottom: 10vh;
+
+main.container {
+    flex: 1;
 }
-.titulo-pagina h1{
-    font-weight: bold;
-    font-size: 50px;
-}
-.titulo-pagina-lista{
-    margin-bottom: 50px;
-    margin-top: -50px;
-    color: #f9fafb;
-}
-.titulo-pagina-lista h1{
-    font-weight: bold;
-}
-.footer-geral{
+
+.footer-geral {
+    min-height: 64px;
+    padding: 18px 20px;
+    margin-top: auto;
     text-align: center;
-    background-color: #1f2937 !important;
-    color: white;
-    min-height: 8vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    background: var(--fundo-card);
+    color: #d1d5db;
+    border-top: 1px solid var(--borda);
+    font-size: .85rem;
+}
 
+.card-loja,
+.modal-loja {
+    background-color: var(--fundo-card);
+    border: 1px solid var(--borda);
+    color: var(--texto);
 }
-.tabela-lista{
-    border-radius: 10px;
-    padding: 15px;
+
+.card-loja .card-header {
+    background: var(--fundo-card-2);
+    border-bottom-color: var(--borda);
+    font-weight: 600;
 }
-.tabela-lista th{
-    background-color:#1f2937;
-    color: #f9fafb;
+
+.text-secondary,
+.form-text {
+    color: var(--texto-secundario) !important;
 }
-.bloco-pagina-dashboard{
-    align-self: flex-start;
+
+.form-control,
+.form-select {
+    background-color: #f9fafb;
+    color: #111827;
+    border-color: #d1d5db;
 }
-.img-dashboard img{
-    height: 70vh;
+
+.form-control:focus,
+.form-select:focus {
+    background-color: white;
+    color: #111827;
 }
-.img-navbar{
-    width: 40px;
+
+.form-check-input {
+    border-color: #6b7280;
+}
+
+.cabecalho-pagina {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.tabela-loja > :not(caption) > * > * {
+    border-color: var(--borda);
+}
+
+.table-dark {
+    --bs-table-bg: var(--fundo-card);
+    --bs-table-striped-bg: #222e40;
+    --bs-table-hover-bg: #273449;
+    --bs-table-border-color: var(--borda);
+    --bs-table-color: var(--texto);
+}
+
+.table-dark thead th {
+    background: var(--fundo-card-2);
+    color: #e5e7eb;
+    white-space: nowrap;
+}
+
+.capa-lista {
+    width: 52px;
+    height: 68px;
+    object-fit: cover;
+    border-radius: 6px;
+    border: 1px solid var(--borda);
+}
+
+.capa-edicao {
+    width: 110px;
+    height: 145px;
+    object-fit: cover;
+    border-radius: 8px;
+    border: 1px solid var(--borda);
+}
+
+.banner-dashboard {
+    width: 100%;
+    max-height: 390px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid var(--borda);
+}
+
+.card-indicador .card-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.card-indicador span {
+    color: var(--texto-secundario);
+    font-size: .9rem;
+}
+
+.card-indicador strong {
+    font-size: 1.75rem;
+}
+
+.icone-relatorio {
+    width: 52px;
+    height: 52px;
+    display: grid;
+    place-items: center;
+    border-radius: 12px;
+    background: rgba(37, 99, 235, .15);
+    color: #60a5fa;
+    font-size: 1.5rem;
+}
+
+.erro-pagina {
+    min-height: 65vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+.login-page {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.login-card {
+    width: min(100%, 430px);
+}
+
+@media (max-width: 767.98px) {
+    .banner-dashboard {
+        max-height: 260px;
+    }
+}
+
+.dashboard-banner {
+    width: 100%;
+    max-height: 390px;
+    object-fit: cover;
+    border-radius: 14px;
+    border: 1px solid var(--borda);
+}
+
+.login-logo {
+    width: 80%;
+    height: 30%;
+    object-fit: contain;
 }

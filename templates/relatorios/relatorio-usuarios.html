@@ -1,0 +1,75 @@
+{% extends 'layout/base_menu.html' %}
+
+{% block titulo_aba %}Relatório de usuários | Loja Games{% endblock %}
+
+{% block conteudo %}
+<div class="cabecalho-pagina mb-4">
+  <div>
+    <h1 class="h3 mb-1">Relatório de Usuários</h1>
+    <p class="text-secondary mb-0">Consultas agregadas de usuários.</p>
+  </div>
+  <a href="{{ url_for('relatorios') }}" class="btn btn-outline-light">Voltar</a>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-4">
+    <div class="card card-loja h-100">
+      <div class="card-header">Usuários por perfil</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-dark table-hover mb-0">
+            <thead><tr><th>Perfil</th><th class="text-end">Quantidade</th></tr></thead>
+            <tbody>
+              {% for linha in por_perfil %}
+              <tr><td>{{ linha.perfil }}</td><td class="text-end">{{ linha.total }}</td></tr>
+              {% else %}
+              <tr><td colspan="2" class="text-center text-secondary">Sem dados.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card card-loja h-100">
+      <div class="card-header">Usuários por estado</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-dark table-hover mb-0">
+            <thead><tr><th>Estado</th><th class="text-end">Quantidade</th></tr></thead>
+            <tbody>
+              {% for linha in por_estado %}
+              <tr><td>{{ linha.estado or 'Não informado' }}</td><td class="text-end">{{ linha.total }}</td></tr>
+              {% else %}
+              <tr><td colspan="2" class="text-center text-secondary">Sem dados.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="card card-loja h-100">
+      <div class="card-header">Usuários por mês</div>
+      <div class="card-body p-0">
+        <div class="table-responsive">
+          <table class="table table-dark table-hover mb-0">
+            <thead><tr><th>Mês</th><th class="text-end">Quantidade</th></tr></thead>
+            <tbody>
+              {% for linha in por_mes %}
+              <tr><td>{{ linha.mes | mes_br }}</td><td class="text-end">{{ linha.total }}</td></tr>
+              {% else %}
+              <tr><td colspan="2" class="text-center text-secondary">Sem dados.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

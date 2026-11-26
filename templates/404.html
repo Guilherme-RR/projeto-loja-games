@@ -1,11 +1,10 @@
 {% extends 'layout/base_limpa.html' %}
-
-{% block titulo_aba %}Página não encontrada — GameShow{% endblock %}
-
+{% block titulo_aba %}Página não encontrada | Loja Games{% endblock %}
 {% block conteudo %}
-  <div class="text-center py-5">
-    <h1 class="display-1">404</h1>
-    <p class="lead">Não encontramos a página que você procurava.</p>
-    <a href="{{ url_for('dashboard') }}" class="btn btn-primary">Voltar para a Home</a>
-  </div>
+<div class="erro-pagina text-center">
+  <div class="display-1 fw-bold">404</div>
+  <h1 class="h3">Página não encontrada</h1>
+  <p class="text-secondary">O endereço informado não existe.</p>
+  <a href="{{ url_for('dashboard') if session.get('id_usuario') else url_for('login') }}" class="btn btn-primary">Voltar</a>
+</div>
 {% endblock %}

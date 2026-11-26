@@ -10,3 +10,11 @@ __pycache__/
 
 # Variáveis de ambiente sensíveis (senhas, chaves)
 .env
+
+# Arquivos do sistema
+Thumbs.db
+.DS_Store
+
+# Capas enviadas pelo sistema
+static/uploads/*
+!static/uploads/.gitkeep

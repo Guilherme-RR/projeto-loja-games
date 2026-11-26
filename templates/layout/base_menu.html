@@ -3,30 +3,88 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{% block titulo_aba %}Sistema de Gestão{% endblock %}</title>
+  <title>{% block titulo_aba %}Loja Games{% endblock %}</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.1/font/bootstrap-icons.min.css" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='estilo.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
+<body class="bg-loja">
+  <nav class="navbar navbar-expand-lg navbar-dark navbar-geral">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('dashboard') }}">
+        <img src="{{ url_for('static', filename='img/logo.png') }}" class="img-navbar" alt="Controle">
+      </a>
 
-  <nav class="navbar navbar-expand-lg" data-bs-theme="dark">
-    <div class="container">
-      <a class="navbar-brand" href="{{ url_for('dashboard') }}">Sistema de Gestão</a>
-      <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
-              data-bs-target="#menu" aria-controls="menu" aria-expanded="false"
-              aria-label="Abrir o menu">
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
+              aria-controls="menu" aria-expanded="false" aria-label="Abrir o menu">
         <span class="navbar-toggler-icon"></span>
       </button>
+
       <div class="collapse navbar-collapse" id="menu">
         <ul class="navbar-nav me-auto">
           <li class="nav-item">
-            <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}" href="{{ url_for('dashboard') }}">Home</a>
+            <a class="nav-link {% if request.endpoint == 'dashboard' %}active{% endif %}"
+               href="{{ url_for('dashboard') }}">Dashboard</a>
+          </li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle {% if request.endpoint and request.endpoint.endswith('perfil') or request.endpoint == 'listar_perfis' %}active{% endif %}"
+               href="#" role="button" data-bs-toggle="dropdown">Perfis</a>
+            <ul class="dropdown-menu dropdown-menu-dark">
+              <li><a class="dropdown-item" href="{{ url_for('listar_perfis') }}">Listar perfis</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('inserir_perfil') }}">Cadastrar perfil</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle {% if request.endpoint and 'usuario' in request.endpoint %}active{% endif %}"
+               href="#" role="button" data-bs-toggle="dropdown">Usuários</a>
+            <ul class="dropdown-menu dropdown-menu-dark">
+              <li><a class="dropdown-item" href="{{ url_for('listar_usuarios') }}">Listar usuários</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('inserir_usuario') }}">Cadastrar usuário</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle {% if request.endpoint and 'jogo' in request.endpoint %}active{% endif %}"
+               href="#" role="button" data-bs-toggle="dropdown">Jogos</a>
+            <ul class="dropdown-menu dropdown-menu-dark">
+              <li><a class="dropdown-item" href="{{ url_for('listar_jogos') }}">Listar jogos</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('inserir_jogo') }}">Cadastrar jogo</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle {% if request.endpoint and 'plataforma' in request.endpoint %}active{% endif %}"
+               href="#" role="button" data-bs-toggle="dropdown">Plataformas</a>
+            <ul class="dropdown-menu dropdown-menu-dark">
+              <li><a class="dropdown-item" href="{{ url_for('listar_plataformas') }}">Listar plataformas</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('inserir_plataforma') }}">Cadastrar plataforma</a></li>
+            </ul>
+          </li>
+
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle {% if request.endpoint and 'relatorio' in request.endpoint %}active{% endif %}"
+               href="#" role="button" data-bs-toggle="dropdown">Relatórios</a>
+            <ul class="dropdown-menu dropdown-menu-dark">
+              <li><a class="dropdown-item" href="{{ url_for('relatorios') }}">Visão geral</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('relatorio_usuarios') }}">Usuários</a></li>
+              <li><a class="dropdown-item" href="{{ url_for('relatorio_jogos') }}">Jogos</a></li>
+            </ul>
           </li>
         </ul>
-        <ul class="navbar-nav align-items-lg-center">
+
+        <ul class="navbar-nav align-items-lg-center gap-lg-2">
           <li class="nav-item">
-            <a class="btn btn-sm btn-outline-light" href="{{ url_for('login') }}">Sair</a>
+            <span class="navbar-text small">
+              {{ session.get('nome', '') }}{% if session.get('perfil') %} · {{ session.get('perfil') }}{% endif %}
+            </span>
+          </li>
+          <li class="nav-item">
+            <form action="{{ url_for('logout') }}" method="post">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-sm btn-outline-light">Sair</button>
+            </form>
           </li>
         </ul>
       </div>
@@ -44,12 +102,11 @@
     {% block conteudo %}{% endblock %}
   </main>
 
-  <footer class="text-center text-body-secondary py-3">
-    <p class="mb-0">Sistema de Gestão · Fatec Jahu · ILP951 · 2026</p>
+  <footer class="footer-geral mt-auto">
+    <p class="mb-0">DESENVOLVIDO POR GUILHERME RAFAEL ROSA E PEDRO HENRIQUE PIOTO ZANUTTO</p>
   </footer>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
   {% block scripts %}{% endblock %}
-
 </body>
 </html>

@@ -1,0 +1,33 @@
+{% extends 'layout/base_menu.html' %}
+
+{% block titulo_aba %}{{ usuario.nome }} — Loja Games{% endblock %}
+
+{% block conteudo %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h1 class="h2 mb-0">Detalhes do usuário</h1>
+  <a href="{{ url_for('editar_usuario', id_usuario=usuario.id_usuario) }}" class="btn btn-warning">Editar</a>
+</div>
+
+<div class="card card-loja">
+  <div class="card-body p-4">
+    <div class="row g-4">
+      <div class="col-md-6"><strong>Nome</strong><div>{{ usuario.nome }}</div></div>
+      <div class="col-md-6"><strong>Perfil</strong><div>{{ usuario.perfil }}</div></div>
+      <div class="col-md-6"><strong>E-mail</strong><div>{{ usuario.email }}</div></div>
+      <div class="col-md-6"><strong>Celular</strong><div>{{ usuario.celular or '—' }}</div></div>
+      <div class="col-md-4"><strong>CPF</strong><div>{{ usuario.cpf or '—' }}</div></div>
+      <div class="col-md-4"><strong>Nascimento</strong><div>{{ usuario.data_nascimento|data_br }}</div></div>
+      <div class="col-md-4"><strong>CEP</strong><div>{{ usuario.cep or '—' }}</div></div>
+      <div class="col-md-8"><strong>Endereço</strong><div>{{ usuario.endereco or '—' }}</div></div>
+      <div class="col-md-4"><strong>Número</strong><div>{{ usuario.numero or '—' }}</div></div>
+      <div class="col-md-4"><strong>Complemento</strong><div>{{ usuario.complemento or '—' }}</div></div>
+      <div class="col-md-4"><strong>Cidade</strong><div>{{ usuario.cidade or '—' }}</div></div>
+      <div class="col-md-4"><strong>Estado</strong><div>{{ usuario.estado or '—' }}</div></div>
+      <div class="col-md-6"><strong>Cadastrado em</strong><div>{{ usuario.criado_em|data_hora_br }}</div></div>
+      <div class="col-md-6"><strong>Atualizado em</strong><div>{{ usuario.atualizado_em|data_hora_br }}</div></div>
+    </div>
+  </div>
+</div>
+
+<a href="{{ url_for('listar_usuarios') }}" class="btn btn-outline-secondary mt-3">Voltar</a>
+{% endblock %}
