@@ -64,8 +64,9 @@
 {% block scripts %}
 <script>
 function prepararExclusao(id) {
-  document.getElementById('nomeExcluir').textContent = document.getElementById('nome_perfil_' + id).textContent;
-  document.getElementById('formExcluir').action = '/perfis/' + id + '/excluir';
+  const nome = document.getElementById('nome_perfil_' + id).textContent;
+  document.getElementById('nomeExcluir').textContent = nome;
+    document.getElementById('formExcluir').action = '/perfis/' + id + '/excluir';
 }
 </script>
 {% endblock %}

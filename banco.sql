@@ -1,4 +1,4 @@
--- DROP DATABASE IF EXISTS gameshow;   -- tire o "--" só se quiser apagar tudo e recomeçar
+DROP DATABASE IF EXISTS gameshow;   -- tire o "--" só se quiser apagar tudo e recomeçar
 
 CREATE DATABASE IF NOT EXISTS gameshow
     CHARACTER SET utf8mb4

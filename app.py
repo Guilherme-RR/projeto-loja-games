@@ -21,12 +21,12 @@ app.secret_key = os.getenv('SECRET_KEY')
 # Liga a proteção CSRF: todo formulário POST do sistema precisa do token.
 CSRFProtect(app)
 
-# As capas dos jogos ficam em static/uploads. Pedidos maiores que 2 MB são recusados.
+
 PASTA_UPLOADS = os.path.join(app.root_path, 'static', 'uploads')
 app.config['MAX_CONTENT_LENGTH'] = 2 * 1024 * 1024
 os.makedirs(PASTA_UPLOADS, exist_ok=True)
 
-# As colunas que as telas de usuário leem. A senha fica de fora de propósito.
+
 SELECT_USUARIO = (
     'SELECT u.id_usuario, u.nome, u.email, u.celular, u.data_nascimento, u.cpf, '
     'u.perfil_id, p.nome AS perfil, u.cep, u.endereco, u.numero, u.complemento, '
@@ -35,7 +35,6 @@ SELECT_USUARIO = (
     'JOIN perfis p ON p.id_perfil = u.perfil_id'
 )
 
-# Jogos são o recurso equivalente aos produtos do material, adaptado à Loja Games.
 SELECT_JOGO = (
     'SELECT j.id_jogo, j.nome, j.genero, j.plataforma_id, p.nome AS plataforma, '
     'j.preco, j.estoque, j.data_lancamento, j.capa, j.ativo, j.criado_em, j.atualizado_em '
@@ -96,7 +95,7 @@ def mes_br(valor):
 
 
 # ==============================================================================
-# FUNÇÕES DE APOIO PARA CAPAS
+#  CAPA JOGOS
 # ==============================================================================
 
 def salvar_capa(capa):
@@ -120,53 +119,16 @@ def apagar_capa(caminho):
 
 @app.route('/')
 def index():
-    return redirect(url_for('login'))
+    return redirect(url_for('dashboard'))
 
 
-@app.route('/login', methods=['GET', 'POST'])
+@app.route('/login')
 def login():
-    if 'id_usuario' in session:
-        return redirect(url_for('dashboard'))
 
-    email = ''
-
-    if request.method == 'POST':
-        email = request.form.get('email', '').strip().lower()
-        senha = request.form.get('senha', '')
-
-        usuario = execute_one(
-            'SELECT u.id_usuario, u.nome, u.senha, p.nome AS perfil '
-            'FROM usuarios u '
-            'JOIN perfis p ON p.id_perfil = u.perfil_id '
-            'WHERE u.email = %s',
-            (email,),
-        )
-
-        if usuario is not None and check_password_hash(usuario['senha'], senha):
-            session.clear()
-            session['id_usuario'] = usuario['id_usuario']
-            session['nome'] = usuario['nome']
-            session['perfil'] = usuario['perfil']
-            flash(f'Você entrou como {usuario["nome"]}.', 'success')
-            return redirect(url_for('dashboard'))
-
-        flash('E-mail ou senha incorretos.', 'danger')
-
-    return render_template('login.html', email=email)
-
-
-@app.route('/logout', methods=['POST'])
-def logout():
-    session.clear()
-    flash('Você saiu do sistema.', 'success')
-    return redirect(url_for('login'))
-
+    return render_template('login.html')
 
 @app.route('/dashboard')
 def dashboard():
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
 
     perfis = execute_one('SELECT COUNT(*) AS total FROM perfis')
     usuarios = execute_one('SELECT COUNT(*) AS total FROM usuarios')
@@ -189,9 +151,6 @@ def dashboard():
 
 @app.route('/perfis')
 def listar_perfis():
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
 
     perfis = execute_query(
         'SELECT id_perfil, nome, descricao, criado_em FROM perfis ORDER BY nome',
@@ -202,9 +161,6 @@ def listar_perfis():
 
 @app.route('/perfis/inserir', methods=['GET', 'POST'])
 def inserir_perfil():
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
 
     nome = ''
     descricao = ''
@@ -243,9 +199,6 @@ def inserir_perfil():
 
 @app.route('/perfis/<int:id_perfil>/editar', methods=['GET', 'POST'])
 def editar_perfil(id_perfil):
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
 
     perfil = execute_one(
         'SELECT id_perfil, nome, descricao FROM perfis WHERE id_perfil = %s',
@@ -290,9 +243,6 @@ def editar_perfil(id_perfil):
 
 @app.route('/perfis/<int:id_perfil>/excluir', methods=['POST'])
 def excluir_perfil(id_perfil):
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
 
     perfil = execute_one(
         'SELECT id_perfil, nome FROM perfis WHERE id_perfil = %s',
@@ -314,10 +264,10 @@ def excluir_perfil(id_perfil):
 
     try:
         execute_query('DELETE FROM perfis WHERE id_perfil = %s', (id_perfil,))
-        flash(f'Perfil "{perfil["nome"]}" excluído.', 'success')
+        flash(f'Perfil "{perfil["nome"]}" excluído.', 'danger')
     except Error as erro:
         if erro.errno == 1451:
-            flash(f'O perfil "{perfil["nome"]}" está em uso e não pode ser excluído.', 'danger')
+            flash('PERFIL NÃO PODE SER EXCLUÍDO', 'danger')
         else:
             raise
 
@@ -330,20 +280,14 @@ def excluir_perfil(id_perfil):
 
 @app.route('/usuarios')
 def listar_usuarios():
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
-
+   
     usuarios = execute_query(SELECT_USUARIO + ' ORDER BY u.nome', fetch=True)
     return render_template('usuarios/lista-users.html', titulo='Usuários', usuarios=usuarios)
 
 
 @app.route('/usuarios/inserir', methods=['GET', 'POST'])
 def inserir_usuario():
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
-
+    
     dados = {}
 
     if request.method == 'POST':
@@ -411,10 +355,7 @@ def inserir_usuario():
 
 @app.route('/usuarios/<int:id_usuario>')
 def detalhar_usuario(id_usuario):
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
-
+    
     usuario = execute_one(SELECT_USUARIO + ' WHERE u.id_usuario = %s', (id_usuario,))
     if usuario is None:
         abort(404)
@@ -424,10 +365,7 @@ def detalhar_usuario(id_usuario):
 
 @app.route('/usuarios/<int:id_usuario>/editar', methods=['GET', 'POST'])
 def editar_usuario(id_usuario):
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
-
+    
     usuario = execute_one(SELECT_USUARIO + ' WHERE u.id_usuario = %s', (id_usuario,))
     if usuario is None:
         abort(404)
@@ -507,10 +445,7 @@ def editar_usuario(id_usuario):
 
 @app.route('/usuarios/<int:id_usuario>/excluir', methods=['POST'])
 def excluir_usuario(id_usuario):
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
-
+    
     if id_usuario == session['id_usuario']:
         flash('Você não pode excluir o seu próprio usuário.', 'danger')
         return redirect(url_for('listar_usuarios'))
@@ -533,10 +468,7 @@ def excluir_usuario(id_usuario):
 
 @app.route('/plataformas')
 def listar_plataformas():
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
-
+    
     plataformas = execute_query(
         'SELECT id_plataforma, nome, fabricante, tipo, data_lancamento, criado_em '
         'FROM plataformas ORDER BY nome',
@@ -549,10 +481,7 @@ def listar_plataformas():
 
 @app.route('/plataformas/inserir', methods=['GET', 'POST'])
 def inserir_plataforma():
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
-
+    
     dados = {}
 
     if request.method == 'POST':
@@ -592,10 +521,7 @@ def inserir_plataforma():
 
 @app.route('/plataformas/<int:id_plataforma>/editar', methods=['GET', 'POST'])
 def editar_plataforma(id_plataforma):
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
-
+    
     plataforma = execute_one(
         'SELECT id_plataforma, nome, fabricante, tipo, data_lancamento '
         'FROM plataformas WHERE id_plataforma = %s',
@@ -649,10 +575,7 @@ def editar_plataforma(id_plataforma):
 
 @app.route('/plataformas/<int:id_plataforma>/excluir', methods=['POST'])
 def excluir_plataforma(id_plataforma):
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
-
+    
     plataforma = execute_one(
         'SELECT id_plataforma, nome FROM plataformas WHERE id_plataforma = %s',
         (id_plataforma,),
@@ -689,20 +612,14 @@ def excluir_plataforma(id_plataforma):
 
 @app.route('/jogos')
 def listar_jogos():
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
-
+    
     jogos = execute_query(SELECT_JOGO + ' ORDER BY j.nome', fetch=True)
     return render_template('jogos/lista-jogos.html', titulo='Jogos', jogos=jogos)
 
 
 @app.route('/jogos/inserir', methods=['GET', 'POST'])
 def inserir_jogo():
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
-
+    
     dados = {'estoque': 0, 'ativo': 1}
 
     if request.method == 'POST':
@@ -757,10 +674,7 @@ def inserir_jogo():
 
 @app.route('/jogos/<int:id_jogo>/editar', methods=['GET', 'POST'])
 def editar_jogo(id_jogo):
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
-
+    
     jogo = execute_one(SELECT_JOGO + ' WHERE j.id_jogo = %s', (id_jogo,))
     if jogo is None:
         abort(404)
@@ -837,10 +751,7 @@ def editar_jogo(id_jogo):
 
 @app.route('/jogos/<int:id_jogo>/excluir', methods=['POST'])
 def excluir_jogo(id_jogo):
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
-
+    
     jogo = execute_one(
         'SELECT id_jogo, nome, capa FROM jogos WHERE id_jogo = %s',
         (id_jogo,),
@@ -853,111 +764,6 @@ def excluir_jogo(id_jogo):
     flash(f'Jogo "{jogo["nome"]}" excluído.', 'success')
     return redirect(url_for('listar_jogos'))
 
-
-# ==============================================================================
-# RELATÓRIOS
-# ==============================================================================
-
-@app.route('/relatorios')
-def relatorios():
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
-
-    return render_template('relatorios/relatorios.html', titulo='Relatórios gerenciais')
-
-
-@app.route('/relatorios/usuarios')
-def relatorio_usuarios():
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
-
-    por_perfil = execute_query(
-        'SELECT p.nome AS perfil, COUNT(u.id_usuario) AS total '
-        'FROM perfis p '
-        'LEFT JOIN usuarios u ON u.perfil_id = p.id_perfil '
-        'GROUP BY p.id_perfil, p.nome '
-        'ORDER BY total DESC, p.nome',
-        fetch=True,
-    )
-
-    por_estado = execute_query(
-        'SELECT estado, COUNT(*) AS total FROM usuarios '
-        'GROUP BY estado ORDER BY total DESC, estado',
-        fetch=True,
-    )
-
-    por_mes = execute_query(
-        "SELECT DATE_FORMAT(criado_em, '%Y-%m') AS mes, COUNT(*) AS total "
-        'FROM usuarios GROUP BY mes ORDER BY mes',
-        fetch=True,
-    )
-
-    return render_template(
-        'relatorios/relatorio-usuarios.html',
-        titulo='Relatório de usuários',
-        por_perfil=por_perfil,
-        por_estado=por_estado,
-        por_mes=por_mes,
-    )
-
-
-@app.route('/relatorios/jogos')
-def relatorio_jogos():
-    if 'id_usuario' not in session:
-        flash('Entre para continuar.', 'warning')
-        return redirect(url_for('login'))
-
-    contagem = execute_one(
-        'SELECT COUNT(*) AS cadastrados, SUM(ativo = 1) AS ativos FROM jogos'
-    )
-
-    resumo = execute_one(
-        'SELECT COALESCE(SUM(estoque), 0) AS unidades, '
-        'COALESCE(SUM(preco * estoque), 0) AS valor_estoque, '
-        'COALESCE(ROUND(AVG(preco), 2), 0) AS preco_medio '
-        'FROM jogos WHERE ativo = 1'
-    )
-
-    por_genero = execute_query(
-        'SELECT genero, COUNT(*) AS jogos, SUM(estoque) AS unidades, '
-        'SUM(preco * estoque) AS valor, ROUND(AVG(preco), 2) AS preco_medio '
-        'FROM jogos WHERE ativo = 1 '
-        'GROUP BY genero ORDER BY valor DESC',
-        fetch=True,
-    )
-
-    por_plataforma = execute_query(
-        'SELECT p.nome AS plataforma, COUNT(j.id_jogo) AS jogos, '
-        'COALESCE(SUM(j.estoque), 0) AS unidades '
-        'FROM plataformas p '
-        'LEFT JOIN jogos j ON j.plataforma_id = p.id_plataforma AND j.ativo = 1 '
-        'GROUP BY p.id_plataforma, p.nome ORDER BY jogos DESC, p.nome',
-        fetch=True,
-    )
-
-    estoque_baixo = execute_query(
-        'SELECT j.id_jogo, j.nome, j.genero, p.nome AS plataforma, j.estoque '
-        'FROM jogos j JOIN plataformas p ON p.id_plataforma = j.plataforma_id '
-        'WHERE j.ativo = 1 AND j.estoque <= %s '
-        'ORDER BY j.estoque, j.nome',
-        (LIMITE_ESTOQUE_BAIXO,),
-        fetch=True,
-    )
-
-    return render_template(
-        'relatorios/relatorio-jogos.html',
-        titulo='Relatório de jogos',
-        contagem=contagem,
-        resumo=resumo,
-        por_genero=por_genero,
-        por_plataforma=por_plataforma,
-        estoque_baixo=estoque_baixo,
-        limite=LIMITE_ESTOQUE_BAIXO,
-    )
-
-
 # ==============================================================================
 # TELAS DE ERROS
 # ==============================================================================
@@ -965,11 +771,6 @@ def relatorio_jogos():
 @app.errorhandler(404)
 def pagina_nao_encontrada(erro):
     return render_template('404.html'), 404
-
-
-@app.errorhandler(413)
-def arquivo_grande_demais(erro):
-    return render_template('413.html'), 413
 
 
 @app.errorhandler(500)

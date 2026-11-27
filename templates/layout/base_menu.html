@@ -63,28 +63,11 @@
             </ul>
           </li>
 
-          <li class="nav-item dropdown">
-            <a class="nav-link dropdown-toggle {% if request.endpoint and 'relatorio' in request.endpoint %}active{% endif %}"
-               href="#" role="button" data-bs-toggle="dropdown">Relatórios</a>
-            <ul class="dropdown-menu dropdown-menu-dark">
-              <li><a class="dropdown-item" href="{{ url_for('relatorios') }}">Visão geral</a></li>
-              <li><a class="dropdown-item" href="{{ url_for('relatorio_usuarios') }}">Usuários</a></li>
-              <li><a class="dropdown-item" href="{{ url_for('relatorio_jogos') }}">Jogos</a></li>
-            </ul>
-          </li>
         </ul>
 
         <ul class="navbar-nav align-items-lg-center gap-lg-2">
           <li class="nav-item">
-            <span class="navbar-text small">
-              {{ session.get('nome', '') }}{% if session.get('perfil') %} · {{ session.get('perfil') }}{% endif %}
-            </span>
-          </li>
-          <li class="nav-item">
-            <form action="{{ url_for('logout') }}" method="post">
-              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-              <button type="submit" class="btn btn-sm btn-outline-light">Sair</button>
-            </form>
+            <a class="btn btn-sm btn-outline-light" href="{{ url_for('login') }}">Sair</a>
           </li>
         </ul>
       </div>

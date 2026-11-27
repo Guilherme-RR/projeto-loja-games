@@ -10,20 +10,20 @@
       <p class="text-secondary mb-0">Entre para acessar o sistema de gestão.</p>
     </div>
 
-    <form action="{{ url_for('login') }}" method="post">
-      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <form action="{{ url_for('login') }}">
+      <input type="hidden" name="" value="">
 
       <div class="mb-3">
         <label for="email" class="form-label">E-mail</label>
-        <input type="email" class="form-control" id="email" name="email" value="{{ email }}" required autofocus>
+        <input type="email" class="form-control" id="email" name="email" value="">
       </div>
 
       <div class="mb-4">
         <label for="senha" class="form-label">Senha</label>
-        <input type="password" class="form-control" id="senha" name="senha" required>
+        <input type="password" class="form-control" id="senha" name="senha">
       </div>
 
-      <button type="submit" class="btn btn-primary w-100">Entrar</button>
+      <a class="btn btn-primary w-100" href="{{ url_for('dashboard') }}">Entrar</a>
     </form>
   </div>
 </div>
